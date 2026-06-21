@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dieta" />
+  <meta name="theme-color" content="#006E8A" />
+  <title>Dieta de eliminación · Dashboard iPhone</title>
+  <style>
+    :root {
+      --blue:#005D86;
+      --blue-2:#007EA7;
+      --teal:#00A9A5;
+      --teal-2:#00C2A8;
+      --mint:#E8FFF8;
+      --yellow:#FFE77A;
+      --yellow-2:#FFF3BA;
+      --cream:#FFFBEF;
+      --ink:#073B4C;
+      --muted:#667085;
+      --line:rgba(7,59,76,.12);
+      --card:rgba(255,255,255,.82);
+      --shadow:0 18px 45px rgba(0, 83, 114, .16);
+      --shadow-soft:0 10px 25px rgba(0, 83, 114, .10);
+      --radius:24px;
+      --safe-bottom: env(safe-area-inset-bottom);
+      --safe-top: env(safe-area-inset-top);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100dvh;
+      color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 10% -5%, rgba(255,231,122,.85), transparent 28rem),
+        radial-gradient(circle at 110% 15%, rgba(0,194,168,.35), transparent 22rem),
+        linear-gradient(160deg, #F7FEFF 0%, #EBFAF7 45%, #FFF7D7 100%);
+      overflow-x:hidden;
+    }
+    button,input{font:inherit}
+    button{-webkit-tap-highlight-color:transparent; cursor:pointer}
+    .app{
+      width:min(100%, 520px);
+      margin:0 auto;
+      min-height:100dvh;
+      position:relative;
+      padding-bottom:calc(92px + var(--safe-bottom));
+    }
+    .top-glow{
+      position:fixed; inset:0 0 auto 0; height:250px; pointer-events:none; z-index:-1;
+      background:linear-gradient(135deg, rgba(0,93,134,.98), rgba(0,169,165,.82) 55%, rgba(255,231,122,.88));
+      clip-path:ellipse(100% 60% at 50% 0%);
+    }
+    header{
+      padding:calc(18px + var(--safe-top)) 18px 12px;
+      color:white;
+      position:sticky; top:0; z-index:20;
+      backdrop-filter:blur(18px);
+      background:linear-gradient(180deg, rgba(0,93,134,.88), rgba(0,93,134,.58) 72%, rgba(0,93,134,0));
+    }
+    .hero{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+    .eyebrow{font-size:12px; opacity:.9; letter-spacing:.08em; text-transform:uppercase; font-weight:800}
+    h1{font-size:25px; line-height:1.02; margin:5px 0 8px; letter-spacing:-.03em}
+    .sub{font-size:13px; line-height:1.35; opacity:.94; max-width:340px}
+    .header-actions{display:flex; gap:8px}
+    .icon-btn{
+      border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.18); color:white;
+      width:42px; height:42px; border-radius:15px; display:grid; place-items:center; box-shadow:0 8px 20px rgba(0,0,0,.10);
+    }
+    .hero-card{
+      margin:16px 18px 12px; border-radius:28px; padding:18px; color:white; position:relative; overflow:hidden;
+      background:linear-gradient(135deg, rgba(0,93,134,.96), rgba(0,169,165,.88));
+      box-shadow:var(--shadow);
+    }
+    .hero-card::after{content:""; position:absolute; right:-45px; top:-45px; width:145px; height:145px; border-radius:50%; background:rgba(255,231,122,.60)}
+    .hero-card::before{content:""; position:absolute; right:32px; bottom:-58px; width:130px; height:130px; border-radius:40px; background:rgba(255,255,255,.12); transform:rotate(22deg)}
+    .hero-row{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; position:relative; z-index:1}
+    .big-day{font-size:42px; line-height:.9; font-weight:900; letter-spacing:-.05em}
+    .hero-meta{font-size:13px; opacity:.95; margin-top:8px}
+    .ring{width:70px; height:70px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--yellow) var(--pct), rgba(255,255,255,.22) 0); box-shadow:inset 0 0 0 8px rgba(255,255,255,.22)}
+    .ring span{width:46px; height:46px; background:rgba(0,93,134,.85); border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:900}
+    .chips{display:flex; gap:8px; overflow-x:auto; padding:5px 18px 14px; scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{
+      flex:0 0 auto; border:none; border-radius:999px; padding:11px 14px; font-weight:850; font-size:13px;
+      color:var(--blue); background:rgba(255,255,255,.76); box-shadow:var(--shadow-soft); border:1px solid rgba(0,93,134,.08);
+    }
+    .chip.active{color:#073B4C; background:linear-gradient(135deg, var(--yellow), #FFF8D9); box-shadow:0 12px 30px rgba(217,166,0,.24)}
+    .content{padding:0 18px 18px}
+    .section-title{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 12px}
+    .section-title h2{margin:0; font-size:19px; letter-spacing:-.02em}
+    .hint{font-size:12px; color:var(--muted); line-height:1.35}
+    .timeline{display:grid; gap:13px}
+    .meal-card{
+      background:var(--card); border:1px solid rgba(255,255,255,.75); border-radius:var(--radius); padding:15px; box-shadow:var(--shadow-soft);
+      backdrop-filter:blur(16px); position:relative; overflow:hidden;
+    }
+    .meal-card::before{content:""; position:absolute; inset:0 auto 0 0; width:5px; background:linear-gradient(var(--teal), var(--yellow)); opacity:.86}
+    .meal-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:11px}
+    .meal-title{display:flex; gap:10px; align-items:center; min-width:0}
+    .meal-icon{width:40px; height:40px; border-radius:15px; background:linear-gradient(135deg, var(--mint), #fff); display:grid; place-items:center; font-size:20px; border:1px solid var(--line)}
+    .meal-title strong{display:block; font-size:16px}
+    .meal-title small{display:block; color:var(--muted); font-size:12px; margin-top:2px}
+    .time-badge{background:var(--blue); color:white; border-radius:999px; padding:8px 11px; font-weight:900; font-size:13px; box-shadow:0 8px 18px rgba(0,93,134,.18)}
+    .food-list{display:grid; gap:8px}
+    .food{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; text-align:left;
+      border:1px solid var(--line); background:rgba(255,255,255,.78); color:var(--ink); padding:11px 12px; border-radius:17px; line-height:1.25;
+    }
+    .food.recipe{background:linear-gradient(135deg, #fff, var(--yellow-2)); border-color:rgba(255,216,70,.55)}
+    .food:active{transform:scale(.99)}
+    .food .name{font-weight:760; font-size:14px}
+    .food .badge{flex:0 0 auto; font-size:11px; font-weight:900; color:var(--blue); background:var(--mint); border-radius:999px; padding:5px 8px}
+    .food .no{flex:0 0 auto; font-size:11px; color:var(--muted); background:#F3F6F7; border-radius:999px; padding:5px 8px}
+    .tools{display:flex; gap:9px; margin:0 0 14px}
+    .search{flex:1; border:1px solid var(--line); border-radius:18px; padding:13px 14px; background:rgba(255,255,255,.78); box-shadow:var(--shadow-soft); outline:none; color:var(--ink)}
+    .small-btn{border:none; border-radius:18px; padding:0 14px; font-weight:900; background:var(--blue); color:white; box-shadow:var(--shadow-soft)}
+    .recipe-grid{display:grid; gap:11px}
+    .recipe-card{border:none; width:100%; text-align:left; background:rgba(255,255,255,.82); border-radius:22px; padding:14px; box-shadow:var(--shadow-soft); border:1px solid rgba(255,255,255,.85)}
+    .recipe-card h3{margin:0 0 7px; font-size:15px; letter-spacing:-.01em}
+    .recipe-tags{display:flex; gap:6px; flex-wrap:wrap}
+    .tag{display:inline-flex; border-radius:999px; background:var(--mint); color:var(--blue); padding:5px 8px; font-size:11px; font-weight:800}
+    .page{background:#F2F4F7; color:#475467}
+    .view{display:none}
+    .view.active{display:block; animation:fade .22s ease}
+    @keyframes fade{from{opacity:.3; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+    .bottom-nav{
+      position:fixed; left:50%; bottom:calc(10px + var(--safe-bottom)); transform:translateX(-50%); z-index:30;
+      width:min(calc(100% - 24px), 496px); display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+      background:rgba(255,255,255,.72); backdrop-filter:blur(22px); padding:8px; border:1px solid rgba(255,255,255,.80); border-radius:25px; box-shadow:0 20px 50px rgba(0,83,114,.24);
+    }
+    .nav-btn{border:none; border-radius:18px; padding:10px 6px; background:transparent; color:var(--muted); font-size:12px; font-weight:850}
+    .nav-btn span{display:block; font-size:20px; margin-bottom:2px}
+    .nav-btn.active{background:linear-gradient(135deg,var(--blue),var(--teal)); color:white}
+    .recipe-detail{padding:0 18px 18px}
+    .back-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px}
+    .back{border:none; border-radius:999px; padding:10px 13px; font-weight:900; color:var(--blue); background:rgba(255,255,255,.82); box-shadow:var(--shadow-soft)}
+    .detail-card{background:rgba(255,255,255,.88); border:1px solid rgba(255,255,255,.8); border-radius:28px; box-shadow:var(--shadow); overflow:hidden}
+    .detail-hero{background:linear-gradient(135deg, var(--blue), var(--teal)); color:white; padding:20px; position:relative; overflow:hidden}
+    .detail-hero::after{content:""; position:absolute; right:-35px; top:-35px; width:120px; height:120px; border-radius:50%; background:rgba(255,231,122,.48)}
+    .detail-hero h2{margin:0 0 8px; font-size:24px; line-height:1.05; letter-spacing:-.04em; position:relative; z-index:1}
+    .detail-meta{display:flex; flex-wrap:wrap; gap:7px; position:relative; z-index:1}
+    .detail-meta .tag{background:rgba(255,255,255,.18); color:white; border:1px solid rgba(255,255,255,.22)}
+    .recipe-section{padding:18px 18px 4px}
+    .recipe-section h3{margin:0 0 10px; font-size:16px; color:var(--blue)}
+    .serving{font-weight:850; background:var(--yellow-2); padding:10px 12px; border-radius:16px; margin:0 0 12px; border:1px solid rgba(255,216,70,.45)}
+    ul.clean, ol.clean{margin:0; padding-left:20px}
+    ul.clean li, ol.clean li{margin:0 0 9px; line-height:1.38}
+    .subhead{list-style:none; margin-left:-20px; color:var(--blue); font-weight:900; padding-top:4px}
+    .info-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+    .info-pill{background:#F7FAFA; border:1px solid var(--line); border-radius:14px; padding:9px 10px; font-size:12px; line-height:1.25; font-weight:720}
+    .empty{text-align:center; color:var(--muted); padding:35px 20px; background:rgba(255,255,255,.72); border-radius:22px}
+    .settings-panel{position:fixed; inset:0; z-index:80; display:none; align-items:end; background:rgba(2,40,55,.35); backdrop-filter:blur(3px)}
+    .settings-panel.open{display:flex}
+    .sheet{width:min(100%,520px); margin:0 auto; background:white; border-radius:28px 28px 0 0; padding:18px 18px calc(18px + var(--safe-bottom)); box-shadow:0 -20px 50px rgba(0,0,0,.18)}
+    .sheet h2{margin:0 0 12px; font-size:20px}
+    .time-row{display:flex; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid #EEF2F4; padding:11px 0}
+    .time-row label{font-weight:850}
+    .time-row input{border:1px solid var(--line); border-radius:14px; padding:9px; color:var(--ink); background:#F8FBFC}
+    .sheet-actions{display:flex; gap:9px; margin-top:15px}
+    .primary,.secondary{border:none; border-radius:17px; padding:13px 14px; font-weight:900; flex:1}
+    .primary{background:var(--blue); color:white}
+    .secondary{background:#F2F4F7; color:var(--ink)}
+    .credits{font-size:11px; color:var(--muted); text-align:center; line-height:1.35; padding:16px 8px 0}
+    @media (min-width:700px){
+      .app{max-width:1120px; width:100%; padding-bottom:30px}
+      header{border-radius:0 0 28px 28px}
+      .hero-card,.chips,.content,.recipe-detail{max-width:1040px; margin-left:auto; margin-right:auto}
+      .timeline{grid-template-columns:repeat(2, minmax(0,1fr))}
+      .recipe-grid{grid-template-columns:repeat(3, minmax(0,1fr))}
+      .bottom-nav{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="top-glow"></div>
+  <main class="app">
+    <header>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Plan semanal · iPhone</div>
+          <h1>Dieta de eliminación</h1>
+          <div class="sub">Toca únicamente los alimentos con <strong>*</strong> para abrir su receta. Los demás quedan como acompañamientos.</div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="settingsBtn" aria-label="Configurar horarios">⏱️</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="view active" id="planView">
+      <div class="hero-card">
+        <div class="hero-row">
+          <div>
+            <div class="big-day" id="heroDay">Día 1</div>
+            <div class="hero-meta" id="heroMeta">5 tiempos de comida · recetas enlazadas</div>
+          </div>
+          <div class="ring" id="recipeRing" style="--pct:0deg"><span id="recipePct">0%</span></div>
+        </div>
+      </div>
+      <div class="chips" id="dayChips"></div>
+      <div class="content">
+        <div class="section-title">
+          <h2>Horario de comidas</h2>
+          <div class="hint">Sbs = sobras · * = receta disponible</div>
+        </div>
+        <div class="timeline" id="timeline"></div>
+        <div class="credits">Fuente base: planificador semanal y recetas de dieta de eliminación. Dashboard optimizado para Safari/iPhone y uso local.</div>
+      </div>
+    </section>
+
+    <section class="view" id="recipesView">
+      <div class="content" style="padding-top:12px">
+        <div class="section-title">
+          <h2>Recetas con *</h2>
+          <div class="hint" id="recipeCount"></div>
+        </div>
+        <div class="tools">
+          <input class="search" id="recipeSearch" type="search" placeholder="Buscar receta, día o comida…" />
+          <button class="small-btn" id="clearSearch">Limpiar</button>
+        </div>
+        <div class="recipe-grid" id="recipeGrid"></div>
+      </div>
+    </section>
+
+    <section class="view" id="tipsView">
+      <div class="content" style="padding-top:12px">
+        <div class="section-title"><h2>Uso rápido en iPhone</h2></div>
+        <div class="meal-card">
+          <div class="meal-head"><div class="meal-title"><span class="meal-icon">📲</span><div><strong>Cómo usarlo</strong><small>Diseñado para pantalla móvil</small></div></div></div>
+          <div class="food-list">
+            <div class="food"><span class="name">Selecciona el día en la barra superior.</span><span class="badge">1</span></div>
+            <div class="food"><span class="name">Toca un alimento con * para abrir la receta.</span><span class="badge">2</span></div>
+            <div class="food"><span class="name">Usa el botón ⏱️ para cambiar los horarios y guardarlos en este iPhone.</span><span class="badge">3</span></div>
+            <div class="food"><span class="name">Para tenerlo como app: compartir → Agregar a pantalla de inicio.</span><span class="badge">Tip</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="detailView">
+      <div class="recipe-detail">
+        <div class="back-row"><button class="back" id="backBtn">← Volver</button><button class="back" id="toRecipesBtn">Todas las recetas</button></div>
+        <article class="detail-card" id="recipeDetail"></article>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-btn active" data-view="planView"><span>🗓️</span>Plan</button>
+    <button class="nav-btn" data-view="recipesView"><span>🍽️</span>Recetas</button>
+    <button class="nav-btn" data-view="tipsView"><span>📲</span>iPhone</button>
+  </nav>
+
+  <div class="settings-panel" id="settingsPanel" aria-hidden="true">
+    <div class="sheet">
+      <h2>Configurar horarios</h2>
+      <div id="timeInputs"></div>
+      <div class="sheet-actions">
+        <button class="secondary" id="resetTimes">Restaurar</button>
+        <button class="primary" id="saveTimes">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"mealTimes": {"desayuno": "07:30", "refrigerioAM": "10:30", "almuerzo": "13:00", "refrigerioPM": "16:30", "cena": "19:30"}, "mealLabels": {"desayuno": "Desayuno", "refrigerioAM": "Refrigerio AM", "almuerzo": "Almuerzo", "refrigerioPM": "Refrigerio PM", "cena": "Cena"}, "mealIcons": {"desayuno": "☀️", "refrigerioAM": "🍐", "almuerzo": "🥗", "refrigerioPM": "🥕", "cena": "🌙"}, "week": [{"day": "Día 1", "meals": {"desayuno": [{"name": "Avena cortada al acero preparada de un día al otro (sin gluten)*", "recipe": "avena-cortada-al-acero-preparada-de-un-dia-al-otro", "hasRecipe": true}, {"name": "Pecanas", "recipe": null, "hasRecipe": false}, {"name": "Arándanos azules", "recipe": null, "hasRecipe": false}], "refrigerioAM": [{"name": "Almendras", "recipe": null, "hasRecipe": false}, {"name": "Peras frescas", "recipe": null, "hasRecipe": false}], "almuerzo": [{"name": "Ensalada de quinoa con pollo, uvas y almendras*", "recipe": "ensalada-de-quinoa-con-pollo-uvas-y-almendras", "hasRecipe": true}], "refrigerioPM": [{"name": "Arvejas dulces y bastones de zanahoria", "recipe": null, "hasRecipe": false}, {"name": "Salsa fresca", "recipe": null, "hasRecipe": false}], "cena": [{"name": "Salmón al horno con eneldo*", "recipe": "salmon-al-horno-con-eneldo", "hasRecipe": true}, {"name": "Verduras asadas al horno*", "recipe": "verduras-asadas-al-horno", "hasRecipe": true}, {"name": "Ensalada verde mixta", "recipe": null, "hasRecipe": false}, {"name": "Vinagreta básica de uso diario*", "recipe": "vinagreta-basica-de-uso-diario", "hasRecipe": true}]}}, {"day": "Día 2", "meals": {"desayuno": [{"name": "Batido de piña y banana con col rizada*", "recipe": "batido-de-pina-y-banana-con-col-rizada", "hasRecipe": true}], "refrigerioAM": [{"name": "Fresas frescas", "recipe": null, "hasRecipe": false}, {"name": "Semillas de calabaza", "recipe": null, "hasRecipe": false}], "almuerzo": [{"name": "Arroz integral y frijoles negros (rápido)*", "recipe": "arroz-integral-y-frijoles-negros-rapido", "hasRecipe": true}, {"name": "Salsa fresca", "recipe": null, "hasRecipe": false}], "refrigerioPM": [{"name": "Apio", "recipe": null, "hasRecipe": false}, {"name": "Hummus de batata*", "recipe": "hummus-de-batata", "hasRecipe": true}], "cena": [{"name": "Sopa de lentejas y arvejas partidas al horno*", "recipe": "sopa-de-lentejas-y-arvejas-partidas-al-horno", "hasRecipe": true}, {"name": "Galletas saladas de semillas*", "recipe": "galletas-saladas-de-semillas", "hasRecipe": true}, {"name": "Ensalada de espinacas y frutas*", "recipe": "ensalada-de-espinacas-y-frutas", "hasRecipe": true}]}}, {"day": "Día 3", "meals": {"desayuno": [{"name": "Panecillo con puré de manzana y semillas de chía*", "recipe": "panecillo-con-pure-de-manzana-y-semillas-de-chia", "hasRecipe": true}, {"name": "Salchicha de pavo con salvia*", "recipe": "salchicha-de-pavo-con-salvia", "hasRecipe": true}], "refrigerioAM": [{"name": "Rodajas de manzana", "recipe": null, "hasRecipe": false}, {"name": "Mantequilla de semillas de girasol", "recipe": null, "hasRecipe": false}], "almuerzo": [{"name": "Sbs - Sopa de lentejas y arvejas partidas al horno*", "recipe": "sopa-de-lentejas-y-arvejas-partidas-al-horno", "hasRecipe": true}, {"name": "Verduras frescas, brócoli o apio troceados", "recipe": null, "hasRecipe": false}], "refrigerioPM": [{"name": "Sbs - Galletas saladas de semillas*", "recipe": "galletas-saladas-de-semillas", "hasRecipe": true}, {"name": "Sbs - Hummus de batata*", "recipe": "hummus-de-batata", "hasRecipe": true}], "cena": [{"name": "Pollo con coco*", "recipe": "pollo-con-coco", "hasRecipe": true}, {"name": "Arroz verde con nueces*", "recipe": "arroz-verde-con-nueces", "hasRecipe": true}, {"name": "Ensalada \"spring mix\" con tomates", "recipe": null, "hasRecipe": false}, {"name": "Vinagreta básica de uso diario*", "recipe": "vinagreta-basica-de-uso-diario", "hasRecipe": true}]}}, {"day": "Día 4", "meals": {"desayuno": [{"name": "Pan sin gluten tostado", "recipe": null, "hasRecipe": false}, {"name": "Mantequilla de almendras", "recipe": null, "hasRecipe": false}, {"name": "Fruta fresca de temporada", "recipe": null, "hasRecipe": false}], "refrigerioAM": [{"name": "Bayas", "recipe": null, "hasRecipe": false}, {"name": "Nueces de nogal", "recipe": null, "hasRecipe": false}], "almuerzo": [{"name": "Ensalada troceada con atún*", "recipe": "ensalada-troceada-con-atun", "hasRecipe": true}, {"name": "Galletas de arroz con sésamo", "recipe": null, "hasRecipe": false}], "refrigerioPM": [{"name": "Tiras de pimiento rojo con bastones de apio", "recipe": null, "hasRecipe": false}, {"name": "Guacamole*", "recipe": "guacamole", "hasRecipe": true}], "cena": [{"name": "Chuletas de cordero a la parrilla con romero*", "recipe": "chuletas-de-cordero-a-la-parrilla-con-romero", "hasRecipe": true}, {"name": "Calabaza moscada simple asada al horno*", "recipe": "calabaza-moscada-simple-asada-al-horno", "hasRecipe": true}, {"name": "Pecanas asadas y peras frescas con verduras mixtas*", "recipe": "pecanas-asadas-y-peras-frescas-con-verduras-mixtas", "hasRecipe": true}]}}, {"day": "Día 5", "meals": {"desayuno": [{"name": "Batido de fresa y mango*", "recipe": "batido-de-fresa-y-mango", "hasRecipe": true}], "refrigerioAM": [{"name": "Sbs - Panecillo con puré de manzana y semillas de chía*", "recipe": "panecillo-con-pure-de-manzana-y-semillas-de-chia", "hasRecipe": true}, {"name": "Té de menta caliente", "recipe": null, "hasRecipe": false}], "almuerzo": [{"name": "Chile de verduras con tres frijoles*", "recipe": "chile-de-verduras-con-tres-frijoles", "hasRecipe": true}, {"name": "Sbs - Guacamole*", "recipe": "guacamole", "hasRecipe": true}], "refrigerioPM": [{"name": "Semillas de calabaza", "recipe": null, "hasRecipe": false}, {"name": "Remolacha asada con vinagre balsámico*", "recipe": "remolacha-asada-con-vinagre-balsamico", "hasRecipe": true}], "cena": [{"name": "Sopa de batata y col rizada* (servido por encima)", "recipe": "sopa-de-batata-y-col-rizada", "hasRecipe": true}, {"name": "Arroz de coliflor con cilantro y lima*", "recipe": "arroz-de-coliflor-con-cilantro-y-lima", "hasRecipe": true}, {"name": "Piña fresca", "recipe": null, "hasRecipe": false}]}}, {"day": "Día 6", "meals": {"desayuno": [{"name": "Panqueques de calabaza y avena*", "recipe": "panqueques-de-calabaza-y-avena", "hasRecipe": true}, {"name": "Sbs - Salchicha de pavo con salvia*", "recipe": "salchicha-de-pavo-con-salvia", "hasRecipe": true}], "refrigerioAM": [{"name": "Apio", "recipe": null, "hasRecipe": false}, {"name": "Mantequilla de almendras", "recipe": null, "hasRecipe": false}], "almuerzo": [{"name": "Sbs - Sopa de batata y col rizada o chile de verduras con tres frijoles*", "recipe": "sopa-de-batata-y-col-rizada", "hasRecipe": true}, {"name": "Galletas de arroz", "recipe": null, "hasRecipe": false}], "refrigerioPM": [{"name": "Peras frescas", "recipe": null, "hasRecipe": false}, {"name": "Semillas de girasol", "recipe": null, "hasRecipe": false}], "cena": [{"name": "Pescado con costra de nueces*", "recipe": "pescado-con-costra-de-nueces", "hasRecipe": true}, {"name": "Brócoli al vapor", "recipe": null, "hasRecipe": false}, {"name": "Arroz amarillo*", "recipe": "arroz-amarillo", "hasRecipe": true}]}}, {"day": "Día 7", "meals": {"desayuno": [{"name": "Gachas de amaranto, manzana y canela*", "recipe": "gachas-de-amaranto-manzana-y-canela", "hasRecipe": true}, {"name": "Nueces tostadas", "recipe": null, "hasRecipe": false}], "refrigerioAM": [{"name": "Banana", "recipe": null, "hasRecipe": false}, {"name": "Mantequilla de semillas de girasol", "recipe": null, "hasRecipe": false}], "almuerzo": [{"name": "Batido con cacao y almendras*", "recipe": "batido-con-cacao-y-almendras", "hasRecipe": true}], "refrigerioPM": [{"name": "Galletas de arroz", "recipe": null, "hasRecipe": false}, {"name": "Hummus de remolacha asada*", "recipe": "hummus-de-remolacha-asada", "hasRecipe": true}], "cena": [{"name": "Pollo al horno con repollo, zanahorias y cebollas*", "recipe": "pollo-al-horno-con-repollo-zanahorias-y-cebollas", "hasRecipe": true}, {"name": "Bayas frescas con crema de coco y mango*", "recipe": "bayas-frescas-con-crema-de-coco-y-mango", "hasRecipe": true}]}}], "recipes": {"batido-con-cacao-y-almendras": {"id": "batido-con-cacao-y-almendras", "title": "Batido con cacao y almendras", "page": 5, "serving": "Rinde 2 porciones", "ingredients": ["2 tazas de leche de almendras sin azúcar", "1 cucharón de proteína vegana en polvo*", "1 aguacate pequeño", "1 cucharada de cacao en polvo", "1 cucharadita de extracto de almendras", "½ taza de cubitos de hielo", "Estevia al gusto (opcional)", "1 o 2 tazas de col rizada picada suelta *Libre de soja. Las variedades típicas son el arroz, las arvejas y el cáñamo. Puede endulzarse con estevia o prepararse sin azúcar. 1 cucharón ≈ 17 g de proteína."], "preparation": ["1. Agregue a la licuadora todos los ingredientes en el orden en que aparecen.", "2. Mezcle todos los ingredientes en una licuadora, comenzando a baja velocidad y aumentando hasta alta velocidad hasta obtener una mezcla suave.", "3. Añada más o menos hielo hasta obtener la consistencia deseada."], "nutrition": ["Calorías: 254", "Grasas (g): 20", "Grasas saturadas (g): 3", "Colesterol (mg): 0", "Sodio (mg): 263", "Carbohidratos (g): 12", "Fibra (g): 5", "Proteínas (g): 12"], "categories": ["Proteínas: 1", "Frutos secos y semillas: 3", "Grasas y aceites: 1", "Frutas: 0,5"], "tags": ["Día 7 · Almuerzo"]}, "gachas-de-amaranto-manzana-y-canela": {"id": "gachas-de-amaranto-manzana-y-canela", "title": "Gachas de amaranto, manzana y canela", "page": 7, "serving": "Rinde 4 porciones", "ingredients": ["2 tazas de agua", "1 taza de amaranto", "1 manzana grande con cáscara, sin corazón y picada en cubos", "¼ de cucharadita de canela molida", "½ cucharadita de sal marina"], "preparation": ["1. En una cacerola mediana, añada todos los ingredientes y lleve al punto de hervor. Revuelva con frecuencia.", "2. Baje el fuego y cocine a fuego lento (tapado) por 20 a 25 minutos hasta que se ablande el amaranto. Sugerencias: se puede preparar la noche anterior y recalentar por la mañana. Puede guardar las sobras en un recipiente de vidrio hermético en el frigorífico durante 5 días. Para servir, añada leche de coco o de almendras hasta obtener el espesor deseado. Añada una pequeña cantidad de estevia, si desea más sabor dulce. También puede servir las gachas con nueces."], "nutrition": ["Calorías: 203", "Grasas (g): 3", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 280", "Carbohidratos (g): 38", "Fibra (g): 8", "Proteínas (g): 7"], "categories": ["Frutas: 0,5", "Granos: 2"], "tags": ["Día 7 · Desayuno"]}, "pollo-al-horno-con-repollo-zanahorias-y-cebollas": {"id": "pollo-al-horno-con-repollo-zanahorias-y-cebollas", "title": "Pollo al horno con repollo, zanahorias y cebollas", "page": 8, "serving": "Rinde 4 porciones", "ingredients": ["4 mitades de pechuga de pollo (con hueso y piel)", "1 cabeza de repollo picada", "1 cebolla grande cortada en ocho", "1 bolsa de libra de zanahorias tiernas", "1 cucharadita de sal kosher, dividida en dos porciones", "1 cucharadita de pimienta negra, dividida en dos porciones", "2 o 3 ramitas de romero fresco, finamente picadas (2 o 3 cucharaditas)", "1 cabeza de ajo, dientes individuales y sin pelar (o 4 o 5 cucharaditas de ajo picado)", "1 limón cortado en cuatro", "¼ de taza de aceite de oliva extra virgen", "3 cucharadas de vinagre de vino tinto"], "preparation": ["1. Precaliente el horno a 450 °F.", "2. En una bandeja de vidrio o para asar de 12 x 16 pulgadas, coloque el pollo, el repollo, la cebolla y las zanahorias. En un bol pequeño, mezcle ½ cucharadita de sal, ½ cucharadita de pimienta y el romero picado. Espolvoree sobre el pollo y las verduras. Mezcle bien.", "3. Acomode el pollo de manera que quede encima de las verduras con la piel hacia arriba. Añada también los dientes de ajo y los cuartos de limón por encima de las verduras.", "4. En otro bol pequeño, mezcle el aceite, el vinagre y la ½ cucharadita de sal y ½ cucharadita de pimienta restantes. Rocíe sobre el pollo y las verduras.", "5. Hornee durante 50 minutos. El pollo debe estar dorado y bien cocinado. Las verduras deben estar tiernas. Sugerencias: otra opción es asar un pollo entero, en lugar de mitades de pechuga de pollo."], "nutrition": ["Calorías: 440", "Grasas (g): 28", "Grasas saturadas (g): 6", "Colesterol (mg): 93", "Sodio (mg): 671", "Carbohidratos (g): 17", "Fibra (g): 4", "Proteínas (g): 32"], "categories": ["Proteínas: 3,5", "Grasas y aceites: 3,5", "Verduras sin almidón: 3,5"], "tags": ["Día 7 · Cena"]}, "salmon-al-horno-con-eneldo": {"id": "salmon-al-horno-con-eneldo", "title": "Salmón al horno con eneldo", "page": 9, "serving": "Rinde 4 porciones", "ingredients": ["4 filetes de salmón (5 onzas cada uno)", "4 cucharaditas de eneldo fresco picado", "4 cucharaditas de aceite de oliva extra virgen", "¼ de cucharadita de sal", "¼ de cucharadita de pimienta"], "preparation": ["1. Precaliente el horno a 375 °F.", "2. Forre una bandeja para hornear galletas con papel encerado o unte la bandeja con aceite. Coloque el salmón en la bandeja.", "3. Mezcle el aceite de oliva, el eneldo, la sal y la pimienta; unte la mezcla con una brocha sobre el salmón.", "4. Cocine el salmón de 12 a 15 minutos."], "nutrition": ["Calorías: 205", "Grasas (g): 9", "Grasas saturadas (g): 1", "Colesterol (mg): 74", "Sodio (mg): 228", "Carbohidratos (g): trazas", "Fibra (g): trazas", "Proteínas (g): 28"], "categories": ["Proteínas: 4"], "tags": ["Día 1 · Cena"]}, "remolacha-asada-con-vinagre-balsamico": {"id": "remolacha-asada-con-vinagre-balsamico", "title": "Remolacha asada con vinagre balsámico", "page": 10, "serving": "Rinde 2 porciones", "ingredients": ["1 racimo de remolachas cortadas (aproximadamente 4 remolachas)", "1 cucharada de vinagre balsámico", "2 pizcas de sal marina", "2 pizcas de pimienta negra"], "preparation": ["1. Precaliente el horno a 400 °F.", "2. Lave suavemente las remolachas y séquelas. Envuélvalas en papel de aluminio y llévelas al horno hasta que estén tiernas (aproximadamente 1 hora). Deje que se enfríen, pélelas y córtelas en cubos.", "3. Coloque las remolachas en un bol mediano, mézclelas con vinagre balsámico, sal marina y pimienta; y sírvalas. Sugerencias: una gran idea es cocinar más remolachas de las necesarias y guardarlas en el refrigerador para utilizarlas en otro momento de la semana (ensaladas, refrigerios, guarniciones, etc.)."], "nutrition": ["Calorías: 77", "Grasas (g): 0", "Grasas saturadas (g): 0", "Colesterol (mg): 0", "Sodio (mg): 264", "Carbohidratos (g): 18", "Fibra (g): 3", "Proteínas (g): 3"], "categories": ["Verduras con almidón: 1"], "tags": ["Día 5 · Refrigerio PM"]}, "chuletas-de-cordero-a-la-parrilla-con-romero": {"id": "chuletas-de-cordero-a-la-parrilla-con-romero", "title": "Chuletas de cordero a la parrilla con romero", "page": 11, "serving": "Rinde 4 porciones", "ingredients": ["4 chuletas de cordero (magras)", "2 cucharaditas de aceite de oliva", "1 cucharadita de romero seco", "1 cucharada de romero fresco", "½ cucharadita de sal marina", "½ cucharadita de pimienta"], "preparation": ["1. Precaliente la parrilla.", "2. Rocíe las chuletas de cordero con aceite y frótelas para cubrirlas.", "3. En un bol pequeño, mezcle la sal, la pimienta y el romero seco; luego, sazone ambos lados de las chuletas de cordero. Frote las chuletas con las especias.", "4. Coloque el cordero en la parrilla y cocínelo durante 8 a 10 minutos. Voltee una vez durante la cocción. Se considera hecho cuando esté ligeramente rosado en el centro."], "nutrition": ["Calorías: 194", "Grasas (g): 9", "Grasas saturadas (g): 3", "Colesterol (mg): 79", "Sodio (mg): 317", "Carbohidratos (g): trazas", "Fibra (g): trazas", "Proteínas (g): 25"], "categories": ["Proteínas: 3,5"], "tags": ["Día 4 · Cena"]}, "panecillo-con-pure-de-manzana-y-semillas-de-chia": {"id": "panecillo-con-pure-de-manzana-y-semillas-de-chia", "title": "Panecillo con puré de manzana y semillas de chía", "page": 12, "serving": "Rinde 16 porciones (1 porción ≈ un cuadrado de 2 ¼ x 2 ¼ pulgadas)", "ingredients": ["1 taza de harina de teff", "1 taza de harina de arroz", "3 cucharadas de semillas de chía", "1 cucharadita de bicarbonato de sodio", "½ cucharadita de canela", "¼ de cucharadita de sal", "¼ de cucharadita de nuez moscada", "1 taza de puré de manzana sin azúcar", "1 cucharada de aceite de coco, derretido", "½ taza de jarabe de arroz integral", "3½ cucharadas de mantequilla de manzana", "1 cucharadita de extracto puro de vainilla", "1 manzana grande, pelada, sin corazón y troceada", {"heading": "Sustituto de huevo"}, "1/3  de taza de agua", "1 cucharada de semillas de linaza molidas"], "preparation": ["1. Prepare el sustituto del huevo mezclando la linaza molida y el agua. Déjelo reposar por 5 minutos para que gelifique.", "2. En un bol grande, mezcle los ingredientes secos (harinas de teff y arroz, semillas de chía, bicarbonato de sodio, canela, sal y nuez moscada). En un bol más pequeño, mezcle los ingredientes húmedos (puré de manzana, aceite de coco derretido, jarabe de arroz integral, mantequilla de manzana y extracto de vainilla).", "3. Incorpore los ingredientes húmedos a los ingredientes secos. Añada los trozos de manzana.", "4. Vierta la mezcla en un molde cuadrado de 9 pulgadas untado con aceite. Hornee a 350 °F durante 30 minutos.", "5. Cuando se enfríe, córtelo en 16 porciones. Sugerencias: las opciones de sustitución incluyen harina de avena en lugar de harina de arroz y jarabe de arce, néctar de agave o jugo de fruta concentrado en lugar de jarabe de arroz integral."], "nutrition": ["Calorías: 179", "Grasas (g): 3", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 133", "Carbohidratos (g): 36", "Fibra (g): 3", "Proteínas (g): 3"], "categories": ["Frutas: 0,5", "Granos: 1"], "tags": ["Día 3 · Desayuno", "Día 5 · Refrigerio AM"]}, "ensalada-troceada-con-atun": {"id": "ensalada-troceada-con-atun", "title": "Ensalada troceada con atún", "page": 13, "serving": "Rinde 4 porciones", "ingredients": [{"heading": "Ensalada"}, "1 lata (12 onzas) de atún silvestre escurrido, dividido en dos porciones", "1 taza de pepino picado", "1 taza de tomate picado", "1 taza de aguacate picado", "1 taza de apio picado", "½ taza de rábano picado", "4 tazas de lechuga romana picada", {"heading": "Aderezo"}, "¼ de taza de aceite de oliva extra virgen", "¼ de taza de jugo de lima fresco", "4 dientes de ajo picados", "1 cucharadita de pimienta negra", "1 cucharadita de sal marina"], "preparation": ["1. En un bol grande, mezcle el atún, el pepino, el tomate, el aguacate, el apio, los rábanos y la lechuga.", "2. Bata los ingredientes del aderezo. Vierta la mezcla sobre la ensalada y revuélvala suavemente para cubrirla.", "3. Sirva inmediatamente."], "nutrition": ["Calorías: 279", "Grasas (g): 20", "Grasas saturadas (g): 3", "Colesterol (mg): 15", "Sodio (mg): 685", "Carbohidratos (g): 12", "Fibra (g): 4", "Proteínas (g): 15"], "categories": ["Proteínas: 1,5", "Grasas y aceites: 3", "Verduras sin almidón: 2,5"], "tags": ["Día 4 · Almuerzo"]}, "arroz-de-coliflor-con-cilantro-y-lima": {"id": "arroz-de-coliflor-con-cilantro-y-lima", "title": "Arroz de coliflor con cilantro y lima", "page": 14, "serving": "Rinde 6 porciones (1 porción ≈ ½ taza)", "ingredients": ["1 coliflor (≈ 24 onzas o 6 tazas picada)", "1 cucharada de aceite de oliva extra virgen", "2 dientes de ajo", "2 cebolletas cortadas en cubos", "¼ de cucharadita de sal marina", "¼ de cucharadita de pimienta", "3 cucharadas de jugo fresco de lima (jugo de 1½ limas)", "¼ de taza de cilantro fresco picado"], "preparation": ["1. Enjuague la coliflor y séquela. Córtela en ramilletes y rállelos en el procesador de alimentos. Si no tiene procesador de alimentos, deje la coliflor entera y rállela con un rallador de queso. La coliflor debe ser del tamaño del arroz o cuscús.", "2. Caliente una sartén grande a fuego medio y añada el aceite de oliva, el ajo y las cebolletas. Saltee por 3 a 4 minutos.", "3. Aumente el fuego a medio alto y añada la coliflor. Saltee durante 5 a 6 minutos; retírelo del fuego y páselo a un bol grande (antes de que la coliflor se ponga blanda).", "4. Mezcle con la sal marina, la pimienta, el jugo de lima y el cilantro."], "nutrition": ["Calorías: 49", "Grasas (g): 2", "Grasas saturadas (g): 0", "Colesterol (mg): 0", "Sodio (mg): 109", "Carbohidratos (g): 6", "Fibra (g): 3", "Proteínas (g): 2"], "categories": ["Grasas y aceites: 0,5", "Verduras sin almidón: 1"], "tags": ["Día 5 · Cena"]}, "pollo-con-coco": {"id": "pollo-con-coco", "title": "Pollo con coco", "page": 15, "serving": "Rinde 4 porciones", "ingredients": ["2 cucharadas de aceite de oliva extra virgen o aceite de coco virgen orgánico", "½ taza de cebolla picada", "2 dientes de ajo picados", "2 tazas de tomates frescos cortados en cubos", "1 libra de pechugas de pollo peladas y deshuesadas, cortadas en tiras", "1 cucharada de curry en polvo", "1/3  de taza de leche de coco", "1/3  de taza de agua", "1⁄8 de cucharadita de canela molida", "5 hojas de albahaca fresca, picadas para adornar", "½ cucharadita de sal", "¼ de cucharadita de pimienta recién molida"], "preparation": ["1. Caliente el aceite a fuego medio en una sartén grande. Añada las cebollas y cocine, revuelva hasta que se ablanden. Agregue el ajo y saltee por 1 minuto más.", "2. Añada los tomates, las tiras de pollo y el curry en polvo. Cocine a fuego lento, removiendo, durante unos 10 a 15 minutos, hasta que el pollo esté bien cocido y la mezcla esté espesa.", "3. Incorpore la leche de coco y el agua; y cocine durante 5 minutos más.", "4. Espolvoree la canela y decore con albahaca. Sirva inmediatamente con arroz solo o arroz verde con nueces."], "nutrition": ["Calorías: 273", "Grasas (g): 15", "Grasas saturadas (g): 11", "Colesterol (mg): 69", "Sodio (mg): 339", "Carbohidratos (g): 9", "Fibra (g): 2", "Proteínas (g): 27"], "categories": ["Proteínas: 3,5", "Grasas y aceites: 1", "Verduras sin almidón: 1,5"], "tags": ["Día 3 · Cena"]}, "vinagreta-basica-de-uso-diario": {"id": "vinagreta-basica-de-uso-diario", "title": "Vinagreta básica de uso diario", "page": 17, "serving": "Rinde 8 porciones (1 porción ≈ 1½ cucharadas)", "ingredients": ["¼ de taza del vinagre que prefiera", "Jugo de 1 limón (≈ 3 cucharadas)", "1 diente de ajo (o 1 cucharadita de ajo triturado)", "½ cucharadita de comino molido", "1 cucharada de miel cruda", "1 cucharadita de mostaza Dijon", "½ cucharadita de sal marina", "¼ de cucharadita de pimienta", "1 o 2 cucharadas de perejil fresco triturado", "2 a 4 cebolletas picadas", "¼ de taza de aceite de oliva extra virgen"], "preparation": ["1. Licúe el vinagre, el jugo de limón, el ajo, el comino, la miel, la mostaza, la sal marina y la pimienta.", "2. Agregue el perejil fresco picado y las cebollas; y vuelva a licuar.", "3. Incorpore el aceite y continúe licuando (si es posible, añada lentamente el aceite a través de la abertura en la parte superior de la licuadora).", "4. Sirva a temperatura ambiente. Variación: en lugar de comino, añada de ½ a 1 cucharadita de albahaca seca o 1 o 2 cucharadas de albahaca fresca, para obtener un sabor diferente."], "nutrition": ["Calorías: 75", "Grasas (g): 7", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 128", "Carbohidratos (g): 4", "Fibra (g): trazas", "Proteínas (g): trazas"], "categories": ["Grasas y aceites: 1,5", "Verduras sin almidón: 0,5"], "tags": ["Día 1 · Cena", "Día 3 · Cena"]}, "bayas-frescas-con-crema-de-coco-y-mango": {"id": "bayas-frescas-con-crema-de-coco-y-mango", "title": "Bayas frescas con crema de coco y mango", "page": 18, "serving": "Rinde 4 porciones", "ingredients": ["2/3  de taza de leche de coco (enlatada)", "1/3 de taza de mango congelado cortado en cubos (sin descongelar)", "1 cucharadita de vainilla", "2 tazas de arándanos o moras frescas", {"heading": "Decoración"}, "4 hojas de menta (opcional)"], "preparation": ["1. En una licuadora, añada la leche de coco y el mango congelado. Licúe a velocidad alta hasta obtener una mezcla homogénea.", "2. Añada la vainilla y vuelva a licuar durante varios segundos.", "3. Distribuya uniformemente las bayas en cuatro platos. Cubra con la crema de coco.", "4. Decore con una hoja de menta, si lo desea. Sugerencias: para variar la receta, añada 1⁄3 de taza de frambuesas congeladas a la leche de coco y el mango (paso 1). El color rosa es precioso encima de las bayas."], "nutrition": ["Calorías: 187", "Grasa (g): 10", "Grasas saturadas (g): 8", "Colesterol (mg): 0", "Sodio (mg): 11", "Carbohidratos (g): 26", "Fibra (g): 4", "Proteínas (g): 1"], "categories": ["Grasas y aceites: 2", "Frutas: 1,5"], "tags": ["Día 7 · Cena"]}, "ensalada-de-espinacas-y-frutas": {"id": "ensalada-de-espinacas-y-frutas", "title": "Ensalada de espinacas y frutas", "page": 19, "serving": "Rinde 4 porciones", "ingredients": ["1 pinta de fresas orgánicas frescas (o 2 tazas en rodajas)", "8 onzas de espinacas frescas, lavadas, secadas y cortadas en trozos", {"heading": "Aderezo"}, "1 cucharada de semillas de sésamo", "½ cucharada de semillas de amapola", "1 cebolleta picada", "1 cucharada de aceite de linaza", "1 cucharada de aceite de oliva", "2 cucharadas de vinagre balsámico", {"heading": "Decoración"}, "¼ de taza de nueces de nogal picadas"], "preparation": ["1. Corte las fresas por la mitad y colóquelas sobre las espinacas en un bol grande.", "2. Mezcle los ingredientes del aderezo en la licuadora o el procesador de alimentos y procéselos hasta obtener una mezcla homogénea. Justo antes de servir, vierta sobre la ensalada y mezcle.", "3. Decore con nueces. Sugerencias: si desea variar, sustituya las fresas por frambuesas y las nueces por almendras fileteadas o laminadas."], "nutrition": ["Calorías: 165", "Grasas (g): 13", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 47", "Carbohidratos (g): 10", "Fibra (g): 4", "Proteínas (g): 5"], "categories": ["Frutos secos y semillas: 1", "Grasas y aceites: 1,5", "Verduras sin almidón: 0,5", "Frutas: 0,5"], "tags": ["Día 2 · Cena"]}, "guacamole": {"id": "guacamole", "title": "Guacamole", "page": 20, "serving": "Rinde 4 porciones", "ingredients": ["2 dientes de ajo picados (≈ 2 cucharaditas)", "3 cebolletas o cebolla roja picadas (≈ ¼ de taza)", "¼ de jalapeño picado", "2 aguacates pelados", "1 cucharada de jugo fresco de lima (jugo de ½ lima)", "2 cucharadas de cilantro fresco picado", "1 pizca de sal marina"], "preparation": ["1. En un bol mediano, mezcle el ajo, las cebolletas y el jalapeño.", "2. Añada el aguacate y tritúrelo con el dorso de un tenedor.", "3. Añada poco a poco el jugo de lima.", "4. Termine con el cilantro y la sal marina."], "nutrition": ["Calorías: 169", "Grasas (g): 15", "Grasas saturadas (g): 2", "Colesterol (mg): 0", "Sodio (mg): 46", "Carbohidratos (g): 9", "Fibra (g): 3", "Proteínas (g): 2"], "categories": ["Grasas y aceites: 3", "Verduras sin almidón: 1"], "tags": ["Día 4 · Refrigerio PM", "Día 5 · Almuerzo"]}, "batido-de-pina-y-banana-con-col-rizada": {"id": "batido-de-pina-y-banana-con-col-rizada", "title": "Batido de piña y banana con col rizada", "page": 21, "serving": "Rinde 2 porciones", "ingredients": ["1½ tazas de leche de almendras o de coco sin azúcar", "1 taza de col rizada picada", "½ taza de piña cortada en cubos o en trozos, fresca, congelada o enlatada en su jugo y escurrida", "½ banana (congelada es mejor)", "½ taza de hielo, si lo desea", "2 cucharones de proteína vegana de vainilla en polvo*", "1 cucharada de semillas de chía o linaza molidas *Libre de soja. Las variedades típicas son el arroz, las arvejas y el cáñamo. Puede endulzarse con estevia o prepararse sin azúcar. 1 cucharón ≈ 17 g de proteína."], "preparation": ["1. Añada todos los ingredientes a la licuadora y licúe hasta obtener una mezcla homogénea."], "nutrition": ["Calorías: 246", "Grasas (g): 6", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 296", "Carbohidratos (g): 31", "Fibra (g): 4", "Proteínas (g): 21"], "categories": ["Proteínas: 2,5", "Verduras sin almidón: 0,5", "Frutas: 1,5"], "tags": ["Día 2 · Desayuno"]}, "arroz-verde-con-nueces": {"id": "arroz-verde-con-nueces", "title": "Arroz verde con nueces", "page": 22, "serving": "Rinde 8 porciones (1 porción ≈ ½ taza)", "ingredients": ["1 taza de arroz basmati o integral", "2 tazas de agua", "¼ de cucharadita de sal", "½ taza de almendras", "1 racimo de perejil", "1 diente de ajo", "1½ cucharadas de jugo de limón", "1½ cucharadas de aceite de oliva", "¼ de cucharadita de pimienta recién molida", "½ pepino, cortado en cubos, para adornar"], "preparation": ["1. Lleve el agua al punto de hervor, añada el arroz y la sal, revuelva y cocine a fuego lento con la tapa durante 45 minutos. No vuelva a revolver. Retire del fuego y deje reposar por 10 minutos; luego, retire la tapa y deje enfriar.", "2. Mientras se cocina el arroz, mezcle las almendras, el perejil, el ajo, el jugo de limón, el aceite de oliva y la pimienta en un procesador de alimentos.", "3. Cuando el arroz esté frío, combínelo con la mezcla de frutos secos.", "4. Si lo desea, puede decorarlo con pepino."], "nutrition": ["Calorías: 157", "Grasas(g): 8", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 81", "Carbohidratos (g): 19", "Fibra (g): 1", "Proteínas (g): 4"], "categories": ["Frutos secos y semillas: 0,5", "Grasas y aceites: 1", "Granos: 1"], "tags": ["Día 3 · Cena"]}, "sopa-de-lentejas-y-arvejas-partidas-al-horno": {"id": "sopa-de-lentejas-y-arvejas-partidas-al-horno", "title": "Sopa de lentejas y arvejas partidas al horno", "page": 23, "serving": "Rinde 8 porciones (1 porción ≈ 1½ tazas)", "ingredients": ["1 taza de arvejas partidas, bien lavadas", "1 taza de lentejas bien lavadas", "10 tazas de caldo de verduras bajo en sodio", "2 zanahorias medianas, cortadas en rodajas o en cubos", "2 tallos de apio en rodajas o cortados en cubos", "1 pimiento rojo grande, picado (1½ a 2 tazas)", "1 cebolla grande picada", "1 hoja de laurel", "1 cucharadita de comino", "¼ de cucharadita de pimienta negra molida", "½ cucharadita de sal"], "preparation": ["1. Ponga las arvejas y las lentejas en una cacerola de hierro fundido o en una olla grande apta para el horno.", "2. Añada los ingredientes restantes y hornee, con la tapa, en el horno a 350 °F durante unas 2 horas o hasta que las lentejas y las arvejas estén tiernas.", "3. También se puede cocinar durante 1 hora sobre la estufa, removiendo de vez en cuando. Retire la hoja de laurel antes de servir."], "nutrition": ["Calorías: 215", "Grasas (g): 2", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 210", "Carbohidratos (g): 35", "Fibra (g): 15", "Proteínas (g): 17"], "categories": ["Legumbres: 2", "Verduras sin almidón: 1"], "tags": ["Día 2 · Cena", "Día 3 · Almuerzo"]}, "verduras-asadas-al-horno": {"id": "verduras-asadas-al-horno", "title": "Verduras asadas al horno", "page": 24, "serving": "Rinde 4 porciones", "ingredients": ["1 taza de cogollos de brócoli", "1 taza de cogollos de coliflor", "1 taza de zanahorias", "1 taza de pimientos", "1 taza de cebollas", "1 taza de champiñones", "1 taza de calabacín amarillo", "1 taza de espárragos", "¼ de taza de aceite de oliva", "1 cucharada de ajo picado", "½ cucharadita de sal", "½ cucharadita de pimienta negra molida gruesa"], "preparation": ["1. Precaliente el horno a 375 °F mientras prepara las verduras. Pique las verduras de forma que los trozos sean de aproximadamente el mismo tamaño. Esto permitirá que las verduras se cocinen al mismo tiempo.", "2. Combine todos los ingredientes y extienda la mezcla en un molde para asar o una bandeja para hornear galletas.", "3. Hornee aproximadamente de 25 a 30 minutos hasta que las verduras estén tiernas y ligeramente doradas; revuelva de vez en cuando. Sugerencias: para facilitar la preparación, puede reducir la variedad de verduras, pero es necesario mantener un total de 8 tazas para consistencia nutricional. Por ejemplo, podría cortar 8 tazas de brócoli."], "nutrition": ["Calorías: 188", "Grasas (g): 14", "Grasas saturadas (g): 2", "Colesterol (mg): 0", "Sodio (mg): 294", "Carbohidratos (g): 15", "Fibra (g): 5", "Proteínas (g): 4"], "categories": ["Grasas y aceites: 3", "Verduras sin almidón: 2,5"], "tags": ["Día 1 · Cena"]}, "avena-cortada-al-acero-preparada-de-un-dia-al-otro": {"id": "avena-cortada-al-acero-preparada-de-un-dia-al-otro", "title": "Avena cortada al acero preparada de un día al otro", "page": 25, "serving": "Rinde 8 porciones (1 porción = ¾ de taza al ras)", "ingredients": ["6 tazas de agua", "½ cucharadita de sal marina", "1½ tazas de avena cortada al acero sin gluten"], "preparation": ["1. Añada agua a la cacerola y póngala a hervir.", "2. Agregue la sal y la avena; y revuelva.", "3. Tape y retire del fuego. Refrigere sobre una almohadilla térmica y deje reposar toda la noche.", "4. Por la mañana, vuelva a calentar la avena a fuego lento. (Puede que sea necesario añadir un poco de agua para conseguir la consistencia deseada).", "5. Refrigere lo que no coma. Sugerencias: agregue modestas porciones de frutos secos, semillas, frutas y especias, según se desee y para añadir equilibrio nutricional, si el plan de comidas lo permite."], "nutrition": ["Calorías: 128", "Grasas (g): 2", "Grasas saturadas (g): trazas", "Colesterol (mg): 0", "Sodio (mg): 123", "Carbohidratos (g): 22", "Fibra (g): 4", "Proteínas (g): 5"], "categories": ["Granos: 1,5"], "tags": ["Día 1 · Desayuno"]}, "panqueques-de-calabaza-y-avena": {"id": "panqueques-de-calabaza-y-avena", "title": "Panqueques de calabaza y avena", "page": 26, "serving": "Rinde 4 porciones", "ingredients": ["1 taza más 2 cucharadas de avena arrollada sin gluten", "2 cucharaditas de canela", "¼ de cucharadita de nuez moscada", "¼ de cucharadita de jengibre en polvo", "¼ de cucharadita de clavo de olor o de pimienta de Jamaica", "½ cucharadita de sal", "½ cucharadita de bicarbonato de sodio", "2⁄3 de taza de puré de calabaza", "1/3  de taza de puré de manzana sin azúcar", "1/3  de taza de bebida de coco sin azúcar o leche de almendras", "2 cucharadas de aceite de coco, derretido", "1 cucharada de jarabe de arce", "1 cucharadita de extracto de vainilla", {"heading": "Sustituto de huevo"}, "1/3  de taza de agua", "1 cucharada de semillas de linaza molidas"], "preparation": ["1. Prepare el sustituto del huevo mezclando la linaza molida y el agua. Déjelo reposar por 5 minutos para que gelifique.", "2. Licúe la avena a velocidad alta hasta que quede finamente molida, aproximadamente 60 segundos. Añada las especias, la sal y el bicarbonato de sodio.", "3. En un bol, bata la calabaza, el puré de manzana, la leche, el aceite de coco derretido, el jarabe de arce, la vainilla y el sustituto del huevo. Incorpore los ingredientes húmedos a los secos y revuelva hasta que se mezclen. No mezcle en exceso.", "4. Caliente una sartén antiadherente o de hierro fundido a fuego medio (o 350 °F en el caso de una sartén eléctrica). Engrase ligeramente la superficie con aceite o mantequilla.", "5. Cuando la sartén esté caliente, vierta ¼ de taza de la masa y extienda suavemente en círculos. Cocine hasta que se formen burbujas en los bordes del panqueque. Estos panqueques tardan un poco más en cocinarse que los panqueques normales, así que mantenga el fuego medio y permita que se cocinen por más tiempo. Dé la vuelta y cocine otros 2 minutos del otro lado.", "6. Sirva caliente con un chorrito de néctar de agave orgánico o jarabe de arce. (Nota: Ni el agave ni el jarabe de arce se incluyeron en la tabla de análisis nutricional)."], "nutrition": ["Calorías: 128", "Grasas (g): 2", "Grasas saturadas (g): trazas", "Colesterol (mg): 0", "Sodio (mg): 123", "Carbohidratos (g): 22", "Fibra (g): 4", "Proteínas (g): 5"], "categories": ["Proteínas: 0,5", "Frutos secos y semillas: 0,5", "Grasas y aceites: 0,5", "Verduras con almidón: 1", "Frutas: 0,5", "Granos: 0,5"], "tags": ["Día 6 · Desayuno"]}, "arroz-integral-y-frijoles-negros-rapido": {"id": "arroz-integral-y-frijoles-negros-rapido", "title": "Arroz integral y frijoles negros (rápido)", "page": 27, "serving": "Rinde 4 porciones", "ingredients": ["4 cucharaditas de aceite de coco", "2 tazas de espinacas tiernas picadas", "2 tazas de arroz integral cocido", "2 tazas de frijoles negros enlatados, escurridos y enjuagados", "1 cucharadita de sal marina", "1 cucharadita de ajo en polvo", "1 cucharadita de comino", "1 aguacate picado", "1 taza de tomates picados"], "preparation": ["1. Caliente una sartén grande a fuego medio alto. Agregue el aceite de coco y deje que se derrita. Añada las espinacas y saltee hasta que se marchiten.", "2. Añada el arroz, los frijoles, la sal marina, el ajo en polvo y el comino. Cocine hasta que todos los ingredientes estén bien calientes. Retire del fuego.", "3. Justo antes de servir, incorpore el aguacate y los tomates."], "nutrition": ["Calorías: 356", "Grasas (g): 14", "Grasas saturadas (g): 5", "Colesterol (mg): 0", "Sodio (mg): 893", "Carbohidratos (g): 47", "Fibra (g): 11", "Proteínas (g): 11"], "categories": ["Legumbres: 1", "Grasas y aceites: 0,5", "Verduras sin almidón: 0,5", "Granos: 2"], "tags": ["Día 2 · Almuerzo"]}, "ensalada-de-quinoa-con-pollo-uvas-y-almendras": {"id": "ensalada-de-quinoa-con-pollo-uvas-y-almendras", "title": "Ensalada de quinoa con pollo, uvas y almendras", "page": 28, "serving": "Rinde 8 porciones (1 porción ≈ 1¼ tazas)", "ingredients": ["2 tazas de agua", "1¼ tazas de quinoa roja o marrón", "1 cucharadita de vinagre (de arroz o balsámico)", "1 cucharada de jugo de limón", "1 cucharada de jugo de lima", "¼ de cucharadita de sal marina", "¼ de cucharadita de pimienta", "2 cucharadas de aceite de oliva", "½ taza de menta fresca picada", "½ taza de albahaca fresca picada", "¼ de taza de cilantro fresco picado", "2 tazas de pechuga de pollo desmenuzada", "2 tazas de uvas picadas a la mitad", "½ taza de almendras rebanadas y tostadas", "3 o 4 tazas de espinacas tiernas picadas", "½ taza de cebolletas picadas"], "preparation": ["1. Lave la quinoa bajo el grifo de agua fría y escúrrala. Ponga a hervir 2 tazas de agua y agregue la quinoa. Cocínela a fuego lento por 12 a 15 minutos hasta que se absorba la mayor parte del líquido. Quite la tapa y deje enfriar.", "2. En un bol grande, bata el vinagre, los jugos de limón y lima con sal marina y pimienta. Añada poco a poco el aceite de oliva y las hierbas frescas picadas. Mezcle bien.", "3. Añada la quinoa fría al aderezo y revuelva. Luego, agregue el pollo, las uvas, las nueces, las espinacas tiernas picadas y las cebolletas; vuelva a mezclar.", "4. Sirva a temperatura ambiente o frío, si se prefiere. Sugerencias: puede cocinar y desmenuzar o picar el pollo con antelación, si lo desea. Servirlo sobre una hoja de lechuga como presentación es una buena idea. Si quiere color en su presentación, utilice una combinación de quinoa roja y uvas verdes o quinoa normal y uvas rojas."], "nutrition": ["Calorías: 256", "Grasas (g): 10", "Grasas saturadas (g): 1", "Colesterol (mg): 27", "Sodio (mg): 102", "Carbohidratos (g): 26", "Fibra (g): 3", "Proteínas (g): 17"], "categories": ["Proteínas: 1,5", "Frutos secos y semillas: 0,5", "Grasas y aceites: 0,5", "Verduras sin almidón: 0,5", "Frutas: 0,5", "Granos: 1"], "tags": ["Día 1 · Almuerzo"]}, "hummus-de-remolacha-asada": {"id": "hummus-de-remolacha-asada", "title": "Hummus de remolacha asada", "page": 29, "serving": "Rinde 8 porciones (1 porción ≈ ⅓ de taza)", "ingredients": ["2 remolachas medianas o grandes asadas", "1 lata (15 onzas) de garbanzos, escurridos y enjuagados", "¼ de taza de tahini", "¼ de taza de jugo de limón fresco", "3 cucharadas de aceite de oliva extra virgen", "3 dientes de ajo", "1½ cucharaditas de sal marina"], "preparation": ["1. Remolachas asadas:", "• Precaliente el horno a 400 °F.", "• Frote las remolachas con un cepillo para verduras bajo el grifo. Corte la parte superior e inferior.", "• Envuélvalas en papel de aluminio y llévelas al horno hasta que estén tiernas (aproximadamente 1 hora). Deje que se enfríen y pélelas.", "2. Añada todos los ingredientes a una licuadora o un procesador de alimentos. Licúe o procese hasta obtener un puré sin grumos."], "nutrition": ["Calorías: 156", "Grasas (g): 10", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 380", "Carbohidratos (g): 14", "Fibra (g): 2", "Proteínas (g): 5"], "categories": ["Legumbres: 0,5", "Grasas y aceites: 1", "Frutos secos y semillas: 0,5", "Verduras con almidón: 0,5"], "tags": ["Día 7 · Refrigerio PM"]}, "pecanas-asadas-y-peras-frescas-con-verduras-mixtas": {"id": "pecanas-asadas-y-peras-frescas-con-verduras-mixtas", "title": "Pecanas asadas y peras frescas con verduras mixtas", "page": 30, "serving": "Rinde 4 porciones", "ingredients": ["½ taza de pecanas crudas", "4 tazas de ensalada \"spring mix\" de su preferencia (primavera, espinacas tiernas o rúcula)", "¼ de cebolla roja, cortada en rodajas finas y a la mitad", "1 pera madura", {"heading": "Vinagreta"}, "2 cucharadas de vinagre de su elección", "Jugo de ½ limón (≈ 1,5 cucharadas)", "½ diente de ajo (o ½ cucharadita de ajo picado)", "¼ de cucharadita de comino molido", "½ cucharada de miel cruda", "½ cucharadita de mostaza Dijon", "¼ de cucharadita de sal marina", "1⁄8 de cucharadita de pimienta", "1 cucharada de perejil fresco picado", "2 cebolletas picadas", "2 cucharadas de aceite de oliva extra virgen"], "preparation": ["1. Tueste las pecanas crudas en un horno a 350 °F durante 5 a 8 minutos o hasta que estén doradas. Procure no quemar las nueces.", "2. En una ensaladera grande, mezcle las verduras y las cebollas.", "3. Añada encima las nueces tostadas frías.", "4. Justo antes de servir, pele las peras, córtelas en trozos y colóquelas encima de la ensalada.", "5. Aderece con cualquiera de las variantes de la vinagreta básica de uso diario que se indica a continuación y mezcle todos los demás ingredientes justo antes de servir.", {"heading": "Vinagreta básica de uso diario"}, "1. Licúe el vinagre, el jugo de limón, el ajo, el comino, la miel, la mostaza, la sal marina y la pimienta.", "2. Agregue el perejil fresco picado y las cebollas; y vuelva a licuar.", "3. Incorpore el aceite y continúe licuando (si es posible, añada lentamente el aceite a través de la abertura en la parte superior de la licuadora).", "4. Sirva a temperatura ambiente. Variación: en lugar de comino, añada de ½ a 1 cucharadita de albahaca seca o 1 o 2 cucharadas de albahaca fresca, para obtener un sabor diferente."], "nutrition": ["Calorías: 197", "Grasas (g): 16", "Grasas saturadas (g): 2", "Colesterol (mg): 0", "Sodio (mg): 133", "Carbohidratos (g): 14", "Fibra (g): 3", "Proteínas (g): 2"], "categories": ["Frutos secos y semillas: 2", "Grasas y aceites: 1", "Verduras sin almidón: 1", "Frutas: 0,5"], "tags": ["Día 4 · Cena"]}, "salchicha-de-pavo-con-salvia": {"id": "salchicha-de-pavo-con-salvia", "title": "Salchicha de pavo con salvia", "page": 31, "serving": "Rinde 4 porciones (1 porción = 2 medallones)", "ingredients": ["1 libra de pechuga de pavo molida", "¼ de taza de manzana cortada en cubos pequeños", "2 cucharadas de cebolla roja, finamente picada", "2 cucharadas de salvia fresca, finamente picada", "½ cucharadita de tomillo fresco, finamente picado", "3 cucharadas de aceite de oliva extra virgen", "½ cucharadita de sal marina", "½ cucharadita de pimienta negra recién molida"], "preparation": ["1. En un bol grande, mezcle el pavo, la manzana, la cebolla, la salvia, el tomillo, 1 cucharada de aceite de oliva, la sal y la pimienta.", "2. Haga ocho medallones con la mezcla de pavo.", "3. Caliente una sartén antiadherente a fuego medio. Agregue 2 cucharadas de aceite de oliva.", "4. Dore los medallones durante 3 a 4 minutos de cada lado, hasta que estén firmes al tacto.", "5. Guarde las sobras en un recipiente de vidrio hermético en el refrigerador por un máximo de 3 días."], "nutrition": ["Calorías: 212", "Grasas (g): 12", "Grasas saturadas (g): 2", "Colesterol (mg): 61", "Sodio (mg): 469", "Carbohidratos (g): 2", "Fibra (g): trazas", "Proteínas (g): 25"], "categories": ["Proteínas: 3,5", "Verduras sin almidón: 0,5"], "tags": ["Día 3 · Desayuno", "Día 6 · Desayuno"]}, "galletas-saladas-de-semillas": {"id": "galletas-saladas-de-semillas", "title": "Galletas saladas de semillas", "page": 33, "serving": "Rinde 8 porciones (1 porción ≈ una galleta de 2 x 3 pulgadas o dos", "ingredients": ["galletas de 1 x 1,5 pulgadas)", "1/3 de taza de semillas de chía", "1/3 de taza de semillas de linaza", "1/3 de taza de semillas de girasol", "¼ de taza de agua", "1/8 de cucharadita de ajo en polvo", "1/8 de cucharadita de cebolla en polvo", "¼ de cucharadita de sal", "¼ de cucharadita de goma de xantana o guar", "Agua adicional, si es necesaria"], "preparation": ["1. Precaliente el horno a 300 °F.", "2. Mezcle todos los ingredientes y extiéndalos sobre papel encerado en una bandeja para hornear galletas. Presiónelos hasta que queden planos (aproximadamente 1/8 de pulgada de grosor).", "3. Hornee 30 minutos por cada lado.", "4. Inmediatamente después de sacar las galletas del horno, corte las semillas (aún estarán flexibles en este punto, pero debe hacerlo enseguida, ya que se endurecerán rápidamente). La cortadora de pizza funciona bien para esto. Sugerencias: antes de extender la mezcla sobre la bandeja de horno, unte las manos o la espátula con aceite, para evitar que se peguen las semillas. Vigile atentamente para no quemarlas. Considere la posibilidad de prolongar el tiempo a una temperatura de cocción más baja (es decir, a 250 °F)."], "nutrition": ["Calorías: 113", "Grasas(g): 8", "Grasas saturadas (g): 2", "Colesterol (mg): 0", "Sodio (mg): 73", "Carbohidratos (g): 8", "Fibra (g): 2", "Proteínas (g): 4"], "categories": ["Frutos secos y semillas: 2,5"], "tags": ["Día 2 · Cena", "Día 3 · Refrigerio PM"]}, "calabaza-moscada-simple-asada-al-horno": {"id": "calabaza-moscada-simple-asada-al-horno", "title": "Calabaza moscada simple asada al horno", "page": 34, "serving": "Rinde 4 porciones", "ingredients": ["4 tazas de calabaza moscada cortada en cubos", "2 cucharadas de aceite de oliva", "2 dientes de ajo picados", "¼ de cucharadita de sal", "¼ de cucharadita de pimienta"], "preparation": ["1. Precaliente el horno a 400 °F.", "2. En un bol grande, mezcle la calabaza, el aceite de oliva, el ajo, la sal y la pimienta.", "3. Vierta la calabaza recubierta en una bandeja para hornear en una sola capa.", "4. Hornee a 400 °F hasta que la calabaza esté tierna y ligeramente dorada (de 25 a 30 minutos)."], "nutrition": ["Calorías: 125", "Grasas (g): 7", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 139", "Carbohidratos (g): 17", "Fibra (g): 2", "Proteínas (g): 2"], "categories": ["Grasas y aceites: 1", "Verduras con almidón: 1"], "tags": ["Día 4 · Cena"]}, "batido-de-fresa-y-mango": {"id": "batido-de-fresa-y-mango", "title": "Batido de fresa y mango", "page": 35, "serving": "Rinde 2 porciones", "ingredients": ["2 tazas de leche de almendras, linaza, cáñamo o coco sin azúcar", "1 taza de fresas congeladas (sin azúcar añadida)", "1 taza de mango congelado (sin azúcar añadida)", "2 cucharones de proteína vegana de vainilla en polvo*", "2 cucharadas de semillas de chía", "2 tazas de hojas de espinaca *Libre de soja. Las variedades típicas son el arroz, las arvejas y el cáñamo. Puede endulzarse con estevia o prepararse sin azúcar. 1 cucharón ≈ 17 g de proteína."], "preparation": ["1. Añada todos los ingredientes a la licuadora y licúe hasta obtener una mezcla homogénea."], "nutrition": ["Calorías: 305", "Grasas(g): 8", "Grasas saturadas (g): 2", "Colesterol (mg): 0", "Sodio (mg): 351", "Carbohidratos (g): 40", "Fibra (g): 6", "Proteínas (g): 22"], "categories": ["Proteínas: 2,5", "Frutos secos y semillas: 0,5", "Verduras sin almidón: 1", "Frutas: 2"], "tags": ["Día 5 · Desayuno"]}, "sopa-de-batata-y-col-rizada": {"id": "sopa-de-batata-y-col-rizada", "title": "Sopa de batata y col rizada", "page": 36, "serving": "Rinde 4 porciones", "ingredients": ["1 cebolla mediana picada en trozos gruesos", "1 diente de ajo picado", "1 pimiento rojo o amarillo picado", "3 batatas o boniatos medianos, pelados y cortados en cubos", "5 tazas de caldo de verduras o de pollo bajo en sodio", "¼ de cucharadita de sal marina", "¼ de cucharadita de pimienta negra recién molida", "1 lata de leche de coco", "1 racimo de col rizada de dinosaurio, despalillada y cortada en rodajas finas (aproximadamente de 5 a 6 tazas)"], "preparation": ["1. En una olla de fondo grueso para sopa, añada la cebolla, el ajo, los pimientos, las batatas y el caldo. Póngala a hervir. Después de que hierva, baje a fuego lento y cocine por 5 minutos.", "2. Añada la leche de coco y la col rizada y cocine de 3 a 4 minutos.", "3. La sopa estará lista cuando todas las verduras estén blandas. Sugerencias: sirva la sopa sobre arroz integral o quinoa. También se puede servir sobre arroz de coliflor para obtener una comida baja en carbohidratos."], "nutrition": ["Calorías: 281", "Grasas (g): 15", "Grasas saturadas (g): 13", "Colesterol (mg): 0", "Sodio (mg): 235", "Carbohidratos (g): 35", "Fibra (g): 6", "Proteínas (g): 7"], "categories": ["Grasas y aceites: 2,5", "Verduras sin almidón: 2", "Verduras con almidón: 1,5"], "tags": ["Día 5 · Cena", "Día 6 · Almuerzo"]}, "hummus-de-batata": {"id": "hummus-de-batata", "title": "Hummus de batata", "page": 37, "serving": "Rinde 8 porciones (1 porción ≈ ⅓ de taza)", "ingredients": ["1 batata grande (12 a 14 onzas), cocida y machacada", "1 lata (15 onzas) de garbanzos, escurridos y enjuagados", "¼ de taza de tahini", "¼ de taza de jugo de limón fresco", "3 cucharadas de aceite de oliva extra virgen", "1 diente de ajo pequeño cortado a la mitad", "1½ cucharaditas de sal marina fina", "1 cucharadita de comino molido", "½ cucharadita de canela (opcional)"], "preparation": ["1. Añada todos los ingredientes a una licuadora o un procesador de alimentos. Licúe o procese hasta obtener un puré sin grumos. Sugerencia: sirva con verduras o galletas de semillas. Para reducir el contenido de sodio por ración, reduzca la sal marina añadida a la mitad, añada un poco más de pimienta o aumente el resto de las especias al gusto."], "nutrition": ["Calorías: 180", "Grasas (g): 10", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 415", "Carbohidratos (g): 19", "Fibra (g): 3", "Proteínas (g): 5"], "categories": ["Legumbres: 0,5", "Grasas y aceites: 1", "Frutos secos y semillas: 1", "Verduras con almidón: 0,5"], "tags": ["Día 2 · Refrigerio PM", "Día 3 · Refrigerio PM"]}, "chile-de-verduras-con-tres-frijoles": {"id": "chile-de-verduras-con-tres-frijoles", "title": "Chile de verduras con tres frijoles", "page": 38, "serving": "Rinde 6 porciones (1 porción ≈ 1¾ tazas)", "ingredients": ["1 cucharada de aceite de oliva", "½ cebolla grande, cortada en cubos", "2 zanahorias, cortadas en cubos", "1 pimiento rojo picado", "1 diente de ajo finamente picado", "1 jalapeño, sin semillas, picado", "1½ cucharadas de chile en polvo", "2 cucharaditas de comino molido", "1½ cucharaditas de orégano seco", "1 lata (28 onzas) de tomates cortados en cubos, sin sal", "1 taza de agua", "1 lata (15 onzas) de frijoles negros, escurridos y enjuagados", "1 lata (15 onzas) de frijoles rojos, escurridos y enjuagados", "1 lata (15 onzas) de frijoles Great Northern, escurridos y enjuagados", "½ cucharadita de sal marina", {"heading": "Decoración"}, "Cilantro fresco", "Cebolletas picadas"], "preparation": ["1. Caliente el aceite en una cacerola u olla grande. Añada la cebolla, las zanahorias, el pimiento, el ajo y el jalapeño y cocine hasta que la cebolla esté transparente (unos 5 minutos).", "2. Añada las especias secas (chile en polvo, comino y orégano) y cocine durante 1 minuto; revuelva con frecuencia.", "3. Añada los tomates enlatados con el jugo, el agua, los frijoles y la sal. Deje que hierva, luego, baje a fuego lento y cocine sin tapar durante 30 minutos.", "4. Sírvalo adornado con cilantro y cebolletas picados. Sugerencias: procure comprar frijoles enlatados bajos en sodio. De lo contrario, asegúrese de enjuagarlos bien después de escurrirlos para reducir el contenido de sodio."], "nutrition": ["Calorías: 276", "Grasas (g): 4", "Grasas saturadas (g): 1", "Colesterol (mg): 0", "Sodio (mg): 846", "Carbohidratos (g): 47", "Fibra (g): 15", "Proteínas (g): 15"], "categories": ["Grasas y aceites: 1", "Legumbres: 2", "Verduras sin almidón: 2"], "tags": ["Día 5 · Almuerzo"]}, "pescado-con-costra-de-nueces": {"id": "pescado-con-costra-de-nueces", "title": "Pescado con costra de nueces", "page": 39, "serving": "Rinde 4 porciones", "ingredients": ["4 (4 onzas cada uno) filetes de platija", "¼ de taza de leche de almendras", "1 taza de nueces de nogal finamente picadas", "¼ de cucharadita de sal", "¼ de cucharadita de pimienta negra molida", "1½ cucharadas de aceite de oliva extra virgen", "1 cucharada de jugo fresco de limón (jugo de ½ limón)", "¼ de taza de perejil fresco picado, para decorar"], "preparation": ["1. Enjuague el pescado en agua fría y séquelo con una toalla de papel.", "2. Ponga la leche de almendras en un recipiente poco profundo.", "3. Distribuya las nueces picadas, la sal y la pimienta en un plato.", "4. Sumerja el pescado en la leche de almendras y, a continuación, rebócelo en la mezcla de nueces, presionando suavemente las nueces sobre el pescado para formar una costra.", "5. Caliente una sartén grande a fuego medio. Agregue el aceite de oliva, y después coloque el pescado. Cocine de 3 a 4 minutos por cada lado, hasta que el pescado esté bien cocido.", "6. Exprima jugo de limón por encima y espolvoree con perejil. Sugerencias: el lenguado también funciona bien en lugar de la platija."], "nutrition": ["Calorías: 343", "Grasas (g): 24", "Grasas saturadas (g): 2", "Colesterol (mg): 54", "Sodio (mg): 239", "Carbohidratos (g): 5", "Fibra (g): 2", "Proteínas (g): 29"], "categories": ["Proteínas: 3,5", "Frutos secos y semillas: 3,5"], "tags": ["Día 6 · Cena"]}, "arroz-amarillo": {"id": "arroz-amarillo", "title": "Arroz amarillo", "page": 40, "serving": "Rinde 8 porciones (1 porción ≈ ½ taza)", "ingredients": ["2 tazas de caldo de pollo bajo en sodio", "1 cebolla pequeña finamente picada", "2 cucharaditas de aceite de oliva", "1 diente de ajo picado", "½ cucharadita de cúrcuma", "1 taza de arroz integral de grano largo (sin cocinar)"], "preparation": ["1. En una cacerola honda y a fuego lento, saltee las cebollas en aceite hasta que estén tiernas, durante unos 5 minutos.", "2. Agregue el ajo y saltee por 1 minuto.", "3. Añada la cúrcuma y luego el arroz. Incorpore el caldo. Deje que hierva, luego, tape, baje el fuego y cocine por 45 minutos o hasta que el arroz esté tierno y se haya absorbido todo el líquido. No revuelva."], "nutrition": ["Calorías: 104", "Grasas (g): 2", "Grasas saturadas (g): trazas", "Colesterol (mg): 0", "Sodio (mg): 20", "Carbohidratos (g): 20", "Fibra (g): 1", "Proteínas (g): 3"], "categories": ["Verduras sin almidón: 1", "Granos: 1"], "tags": ["Día 6 · Cena"]}}, "source": "Elimination Diet - Weekly Planner and Recipes_Spanish_Imperial (2) (11).pdf"};
+
+    const mealOrder = ['desayuno','refrigerioAM','almuerzo','refrigerioPM','cena'];
+    let state = { dayIndex: 0, view: 'planView', lastView: 'planView' };
+    let mealTimes = JSON.parse(localStorage.getItem('dietaMealTimes') || 'null') || DATA.mealTimes;
+
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+
+    function showView(id) {
+      $$('.view').forEach(v => v.classList.toggle('active', v.id === id));
+      $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+      state.lastView = state.view;
+      state.view = id;
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function renderDayChips() {
+      const box = $('#dayChips');
+      box.innerHTML = DATA.week.map((d,i) => `<button class="chip ${i===state.dayIndex?'active':''}" data-day="${i}">${d.day}</button>`).join('');
+      $$('.chip', box).forEach(btn => btn.addEventListener('click', () => { state.dayIndex = +btn.dataset.day; renderPlan(); }));
+    }
+
+    function renderPlan() {
+      const day = DATA.week[state.dayIndex];
+      $('#heroDay').textContent = day.day;
+      const allItems = mealOrder.flatMap(k => day.meals[k]);
+      const recipeItems = allItems.filter(i => i.hasRecipe).length;
+      const pct = allItems.length ? Math.round(recipeItems / allItems.length * 100) : 0;
+      $('#heroMeta').textContent = `${mealOrder.length} tiempos de comida · ${recipeItems} alimentos con receta`;
+      $('#recipeRing').style.setProperty('--pct', `${pct*3.6}deg`);
+      $('#recipePct').textContent = `${pct}%`;
+      renderDayChips();
+      const timeline = $('#timeline');
+      timeline.innerHTML = mealOrder.map(key => {
+        const items = day.meals[key] || [];
+        const foods = items.map(it => `
+          <button class="food ${it.hasRecipe?'recipe':''}" ${it.hasRecipe ? `data-recipe="${it.recipe}"` : 'disabled'}>
+            <span class="name">${esc(it.name)}</span>
+            ${it.hasRecipe ? '<span class="badge">Ver receta</span>' : '<span class="no">Sin receta</span>'}
+          </button>`).join('');
+        return `<article class="meal-card">
+          <div class="meal-head">
+            <div class="meal-title"><span class="meal-icon">${DATA.mealIcons[key]}</span><div><strong>${DATA.mealLabels[key]}</strong><small>${items.filter(i=>i.hasRecipe).length} con receta</small></div></div>
+            <span class="time-badge">${mealTimes[key]}</span>
+          </div>
+          <div class="food-list">${foods}</div>
+        </article>`;
+      }).join('');
+      $$('[data-recipe]', timeline).forEach(btn => btn.addEventListener('click', () => openRecipe(btn.dataset.recipe)));
+    }
+
+    function renderRecipes() {
+      const grid = $('#recipeGrid');
+      const q = ($('#recipeSearch').value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      const list = Object.values(DATA.recipes).sort((a,b) => a.title.localeCompare(b.title, 'es'));
+      const filtered = list.filter(r => {
+        const hay = (r.title + ' ' + r.tags.join(' ') + ' pagina ' + r.page).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        return hay.includes(q);
+      });
+      $('#recipeCount').textContent = `${filtered.length} de ${list.length}`;
+      if(!filtered.length) { grid.innerHTML = '<div class="empty">No encontré recetas con ese criterio.</div>'; return; }
+      grid.innerHTML = filtered.map(r => `<button class="recipe-card" data-recipe="${r.id}">
+        <h3>${esc(r.title)}</h3>
+        <div class="recipe-tags"><span class="tag page">Pág. ${r.page}</span>${r.tags.slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${r.tags.length>3?`<span class="tag">+${r.tags.length-3}</span>`:''}</div>
+      </button>`).join('');
+      $$('[data-recipe]', grid).forEach(btn => btn.addEventListener('click', () => openRecipe(btn.dataset.recipe)));
+    }
+
+    function renderListItems(items, ordered=false) {
+      if(!items || !items.length) return '<p class="hint">No registrado en la receta.</p>';
+      const tag = ordered ? 'ol' : 'ul';
+      return `<${tag} class="clean">${items.map(x => typeof x === 'object' ? `<li class="subhead">${esc(x.heading)}</li>` : `<li>${esc(x).replace(/^\d+\.\s*/, '')}</li>`).join('')}</${tag}>`;
+    }
+
+    function openRecipe(id) {
+      const r = DATA.recipes[id];
+      if(!r) return;
+      const used = r.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+      const nutrition = (r.nutrition || []).filter(Boolean).map(n => `<div class="info-pill">${esc(n)}</div>`).join('');
+      const cats = (r.categories || []).filter(Boolean).map(n => `<div class="info-pill">${esc(n)}</div>`).join('');
+      $('#recipeDetail').innerHTML = `
+        <div class="detail-hero">
+          <h2>${esc(r.title)}</h2>
+          <div class="detail-meta"><span class="tag">Pág. ${r.page} del PDF</span>${used}</div>
+        </div>
+        <div class="recipe-section">
+          <p class="serving">${esc(r.serving || 'Rinde según receta original')}</p>
+          <h3>Ingredientes</h3>
+          ${renderListItems(r.ingredients, false)}
+        </div>
+        <div class="recipe-section">
+          <h3>Preparación</h3>
+          ${renderListItems(r.preparation, true)}
+        </div>
+        <div class="recipe-section">
+          <h3>Información nutricional</h3>
+          <div class="info-grid">${nutrition || '<div class="info-pill">No registrado</div>'}</div>
+        </div>
+        <div class="recipe-section" style="padding-bottom:18px">
+          <h3>Categorías de alimentos</h3>
+          <div class="info-grid">${cats || '<div class="info-pill">No registrado</div>'}</div>
+        </div>`;
+      showView('detailView');
+      history.replaceState(null, '', '#receta-' + id);
+    }
+
+    function renderTimeInputs() {
+      $('#timeInputs').innerHTML = mealOrder.map(k => `<div class="time-row"><label>${DATA.mealIcons[k]} ${DATA.mealLabels[k]}</label><input type="time" id="time-${k}" value="${mealTimes[k]}" /></div>`).join('');
+    }
+    function openSettings() { renderTimeInputs(); $('#settingsPanel').classList.add('open'); }
+    function closeSettings() { $('#settingsPanel').classList.remove('open'); }
+
+    $('#settingsBtn').addEventListener('click', openSettings);
+    $('#settingsPanel').addEventListener('click', e => { if(e.target.id === 'settingsPanel') closeSettings(); });
+    $('#saveTimes').addEventListener('click', () => {
+      mealOrder.forEach(k => mealTimes[k] = $('#time-'+k).value || mealTimes[k]);
+      localStorage.setItem('dietaMealTimes', JSON.stringify(mealTimes));
+      closeSettings(); renderPlan();
+    });
+    $('#resetTimes').addEventListener('click', () => {
+      mealTimes = {...DATA.mealTimes};
+      localStorage.removeItem('dietaMealTimes');
+      closeSettings(); renderPlan();
+    });
+
+    $$('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      showView(btn.dataset.view);
+      if(btn.dataset.view === 'recipesView') renderRecipes();
+      history.replaceState(null, '', '#');
+    }));
+    $('#recipeSearch').addEventListener('input', renderRecipes);
+    $('#clearSearch').addEventListener('click', () => { $('#recipeSearch').value=''; renderRecipes(); });
+    $('#backBtn').addEventListener('click', () => showView(state.lastView === 'detailView' ? 'planView' : state.lastView));
+    $('#toRecipesBtn').addEventListener('click', () => { showView('recipesView'); renderRecipes(); });
+
+    function initFromHash() {
+      const hash = decodeURIComponent(location.hash || '');
+      if(hash.startsWith('#receta-')) {
+        const id = hash.replace('#receta-','');
+        if(DATA.recipes[id]) { renderPlan(); renderRecipes(); openRecipe(id); return; }
+      }
+      renderPlan(); renderRecipes();
+    }
+    initFromHash();
+  </script>
+</body>
+</html>
